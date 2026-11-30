@@ -95,9 +95,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   content: ""; display: block; width: 56px; height: 4px; border-radius: 2px;
   background: var(--dorado); margin: 12px auto 0;
 }
-.portada-sub { margin: 0 0 14px; font-size: 17px; }
-.portada-cifra { margin: 0 0 22px; font-size: 17px; }
-.portada-cifra strong { color: var(--azul); font-size: 22px; }
+.portada-sub { margin: 0 0 24px; font-size: 17px; }
 .portada-pie { margin: 0; font-size: 14px; color: var(--texto-suave); }
 
 /* ---------- estructura de la aplicación (celular) ---------- */
@@ -170,7 +168,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 }
 .panel-conteo { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .panel-conteo strong { color: var(--texto-fuerte); font-size: 16px; }
-.panel-conteo span { font-size: 14px; color: var(--texto-suave); }
 .panel-accion {
   flex: none; font-weight: 600; color: var(--azul-oscuro);
   border: 2px solid var(--azul); border-radius: 10px; padding: 8px 14px;

@@ -15,14 +15,12 @@
   var INST = D.instituciones;
   var TIPOS = D.tipos;
   var POB = D.poblaciones;
-  var TOTAL = INST.length;
   var porId = {};
-  var CON_MAPA = 0;
 
   // ------------------------------------------------------------ utilidades
   function $(id) { return document.getElementById(id); }
   function norm(s) {
-    return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   }
   function miles(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function esc(s) {
@@ -46,7 +44,6 @@
     x.nombreNorm = norm(x.nombre);
     x.busca = norm([x.nombre, x.tipoEtiqueta, x.localidad, x.depto, x.direccion].join(' '));
     porId[x.id] = x;
-    if (x.lat != null) CON_MAPA++;
   });
   var orden = INST.slice().sort(function (a, b) {
     return a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
@@ -69,15 +66,6 @@
       return t[b] - t[a] || TIPOS[a].localeCompare(TIPOS[b], 'es');
     });
   })();
-
-  function rellenar(sel, valor) {
-    var el = document.querySelectorAll(sel);
-    for (var i = 0; i < el.length; i++) el[i].textContent = valor;
-  }
-  rellenar('[data-total]', miles(TOTAL));
-  rellenar('[data-con-mapa]', miles(CON_MAPA));
-  rellenar('[data-sin-mapa]', miles(TOTAL - CON_MAPA));
-  rellenar('[data-fecha]', D.fecha_corte);
 
   // ------------------------------------------------------------ estado y filtros
   var estado = { frase: '', palabras: [], depto: '', tipos: {}, nTipos: 0, pob: {}, nPob: 0 };
@@ -125,17 +113,15 @@
     if (filtrosConstruidos) actualizarFiltros();
   }
 
-  // ------------------------------------------------------------ conteo y lista
+  // ------------------------------------------------------------ encabezado y lista
+  // Sin totales en pantalla (decisión de Nico, 30/11): solo la cantidad de
+  // resultados cuando hay una búsqueda o un filtro activo.
+  function textoResultados(n) {
+    return n ? cantidad(n, 'resultado', 'resultados') : 'Sin resultados';
+  }
   function pintarConteo() {
-    var conMapa = 0;
-    visibles.forEach(function (x) { if (x.marker) conMapa++; });
-    var sin = visibles.length - conMapa;
     var filtrado = estado.palabras.length || hayFiltros();
-    $('conteo-principal').textContent = filtrado
-      ? miles(visibles.length) + ' de ' + miles(TOTAL) + ' instituciones relevadas'
-      : miles(TOTAL) + ' instituciones relevadas';
-    $('conteo-detalle').textContent = miles(conMapa) + ' en el mapa' +
-      (sin ? ' · ' + miles(sin) + ' sin ubicación' : '');
+    $('conteo-principal').textContent = filtrado ? textoResultados(visibles.length) : 'Instituciones';
   }
 
   function iconoHtml(x) {
@@ -478,9 +464,9 @@
       casillas[i].querySelector('.casilla-n').textContent = miles(n);
       casillas[i].classList.toggle('cero', n === 0 && !inp.checked);
     }
-    $('filtros-ver').textContent = visibles.length
-      ? 'Ver ' + cantidad(visibles.length, 'institución', 'instituciones')
-      : 'Sin resultados';
+    // sin búsqueda ni filtros no se muestra el total
+    $('filtros-ver').textContent = !(estado.palabras.length || hayFiltros()) ? 'Ver resultados'
+      : visibles.length ? 'Ver ' + textoResultados(visibles.length) : 'Sin resultados';
   }
 
   $('btn-filtros').addEventListener('click', function () {
@@ -550,7 +536,7 @@
       case 'Heredada de otro registro de la misma institución':
         return '<strong>Ubicación aproximada:</strong> tomada de otro registro de la misma institución.';
       default:
-        return '<strong>Sin ubicación en el mapa.</strong> La dirección relevada no pudo ubicarse.';
+        return '<strong>Sin ubicación en el mapa.</strong> La dirección no pudo ubicarse.';
     }
   }
 
