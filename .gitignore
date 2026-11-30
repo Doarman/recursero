@@ -1,0 +1,15 @@
+# claves (MapTiler, etc.): nunca a git
+.env
+.env.*
+# clave para la copia local (MAPTILER_KEY): se genera desde .env, nunca a git
+js/clave_local.js
+
+# sistema / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+__pycache__/
+
+# notas internas (repo publico): no se publican
+CLAUDE.md
