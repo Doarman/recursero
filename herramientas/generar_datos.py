@@ -6,8 +6,8 @@ Uso, desde la carpeta del proyecto:
 
 Escribe:
   js/instituciones.js  datos de las instituciones (va a git)
-  js/clave.js          MAPTILER_KEY_WEB, para el sitio publicado (va a git;
-                       la clave solo funciona en doarman.github.io)
+  js/clave.js          clave para el sitio publicado (va a git): MAPTILER_KEY_WEB
+                       si existe; si no, MAPTILER_KEY
   js/clave_local.js    MAPTILER_KEY, para la copia local (NO va a git:
                        esta en .gitignore)
 
@@ -183,12 +183,15 @@ def escribir_clave(ruta, variable_js, valor, comentario):
 
 def generar_claves():
     env = leer_env()
-    web = env.get("MAPTILER_KEY_WEB", "")
     local = env.get("MAPTILER_KEY", "")
+    # MapTiler gratis permite una sola clave activa (30/11): si no hay MAPTILER_KEY_WEB,
+    # el sitio publicado usa MAPTILER_KEY, que tiene doarman.github.io entre sus origenes.
+    web = env.get("MAPTILER_KEY_WEB", "") or local
+    origen = "MAPTILER_KEY_WEB" if env.get("MAPTILER_KEY_WEB") else "MAPTILER_KEY"
     escribir_clave(SALIDA_CLAVE_WEB, "MAPTILER_KEY_WEB", web,
-                   "Clave de MapTiler para el sitio publicado: solo funciona en doarman.github.io.")
-    print("clave.js:", "escrita con MAPTILER_KEY_WEB" if web
-          else "SIN CLAVE: falta MAPTILER_KEY_WEB en .env (el sitio publicado no tendra fondo de mapa)")
+                   "Clave de MapTiler para el sitio publicado (doarman.github.io).")
+    print("clave.js:", f"escrita con {origen}" if web
+          else "SIN CLAVE: falta MAPTILER_KEY en .env (el sitio publicado no tendra fondo de mapa)")
     if local:
         escribir_clave(SALIDA_CLAVE_LOCAL, "MAPTILER_KEY_LOCAL", local,
                        "Clave de MapTiler para la copia local. NO SUBIR A GIT.")
