@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0075c5">
+<title>Recursero Institucional y Territorial</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%230075c5' stroke='%23e4a711' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+<link rel="stylesheet" href="vendor/leaflet.markercluster-1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section id="portada" class="portada" aria-labelledby="portada-titulo">
+  <div class="portada-caja">
+    <div class="portada-logos">
+      <img class="logo-inau" src="logos/inau.png" width="225" height="225"
+           alt="Logo de INAU, Instituto del Niño y Adolescente del Uruguay">
+      <div class="portada-logos-fila">
+        <img class="logo-atlantida" src="logos/atlantida.jpg" width="240" height="120"
+             alt="Logo de la Universidad Atlántida Argentina">
+        <img class="logo-infeies" src="logos/infeies.jpg" width="150" height="99"
+             alt="Logo de la Diplomatura INFEIES">
+      </div>
+    </div>
+
+    <div class="portada-texto">
+      <h1 id="portada-titulo">Recursero Institucional y Territorial</h1>
+      <p class="portada-sub">Instituciones vinculadas a niñez, adolescencia y familias en Uruguay</p>
+      <p class="portada-cifra"><strong data-total>1.075</strong> instituciones relevadas</p>
+      <button id="entrar" type="button" class="boton boton-principal boton-grande">Entrar al mapa</button>
+    </div>
+
+    <p class="portada-pie">
+      Relevamiento INAU – Diplomatura INFEIES 2026 · Datos al <span data-fecha>12/08/2026</span><br>
+      Desarrollo: Fenia
+    </p>
+  </div>
+</section>
+
+<!-- ============ APLICACIÓN ============ -->
+<div id="app" class="app">
+
+  <header class="barra">
+    <img class="barra-logo" src="logos/inau.png" width="225" height="225" alt="INAU">
+    <div class="barra-titulo">
+      <strong>Recursero</strong>
+      <span>Institucional y Territorial</span>
+    </div>
+    <button id="btn-acerca" type="button" class="boton boton-texto">Acerca de</button>
+  </header>
+
+  <div class="busqueda" role="search">
+    <label for="buscar" class="solo-lector">Buscar institución</label>
+    <input id="buscar" type="search" placeholder="Buscar institución" autocomplete="off"
+           autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <button id="btn-filtros" type="button" class="boton boton-filtros" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4" /></svg>
+      Filtros <span id="filtros-n" class="insignia" hidden></span>
+    </button>
+  </div>
+
+  <div id="mapa" class="mapa" role="region" aria-label="Mapa de instituciones relevadas"></div>
+
+  <aside id="panel" class="panel p-cerrado" aria-label="Resultados">
+    <div class="panel-cabecera">
+      <button id="panel-alternar" type="button" class="panel-alternar">
+        <span class="panel-conteo">
+          <strong id="conteo-principal">1.075 instituciones relevadas</strong>
+          <span id="conteo-detalle">999 en el mapa · 76 sin ubicación</span>
+        </span>
+        <span class="panel-accion" id="panel-accion">Ver lista</span>
+      </button>
+    </div>
+
+    <div id="vista-lista" class="vista vista-lista">
+      <ul id="lista" class="lista"></ul>
+      <div id="lista-vacia" class="lista-vacia" hidden>
+        <p>No hay instituciones relevadas que coincidan.</p>
+        <button type="button" class="boton boton-secundario" data-limpiar-todo>Limpiar búsqueda y filtros</button>
+      </div>
+    </div>
+
+    <div id="vista-ficha" class="vista vista-ficha" hidden>
+      <div class="ficha-barra">
+        <button type="button" class="boton boton-texto" data-volver>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          Volver
+        </button>
+      </div>
+      <article id="ficha" class="ficha" tabindex="-1"></article>
+    </div>
+
+    <footer class="pie">
+      <div class="pie-logos">
+        <img class="pie-inau" src="logos/inau.png" width="225" height="225" alt="Logo de INAU">
+        <img src="logos/atlantida.jpg" width="240" height="120" alt="Logo de la Universidad Atlántida Argentina">
+        <img src="logos/infeies.jpg" width="150" height="99" alt="Logo de la Diplomatura INFEIES">
+      </div>
+      <p>Relevamiento INAU – Diplomatura INFEIES 2026 · Desarrollo: Fenia</p>
+    </footer>
+  </aside>
+</div>
+
+<!-- ============ FILTROS ============ -->
+<div id="modal-filtros" class="modal" role="dialog" aria-modal="true" aria-labelledby="filtros-titulo" hidden>
+  <div class="modal-caja modal-filtros">
+    <div class="modal-cabecera">
+      <h2 id="filtros-titulo">Filtros</h2>
+      <button type="button" class="boton-cerrar" data-volver aria-label="Cerrar filtros">×</button>
+    </div>
+    <div class="modal-cuerpo">
+      <label class="filtro-titulo" for="filtro-depto">Departamento</label>
+      <select id="filtro-depto" class="selector"></select>
+
+      <fieldset class="filtro-grupo">
+        <legend class="filtro-titulo">Población que atiende</legend>
+        <div id="filtro-pob" class="chips"></div>
+      </fieldset>
+
+      <fieldset class="filtro-grupo">
+        <legend class="filtro-titulo">Tipo de institución</legend>
+        <div id="filtro-tipo" class="casillas"></div>
+      </fieldset>
+    </div>
+    <div class="modal-pie">
+      <button type="button" class="boton boton-secundario" id="filtros-limpiar">Limpiar</button>
+      <button type="button" class="boton boton-principal" id="filtros-ver" data-volver>Ver resultados</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ REPORTAR UN ERROR (simulado) ============ -->
+<div id="modal-reporte" class="modal" role="dialog" aria-modal="true" aria-labelledby="reporte-titulo" hidden>
+  <div class="modal-caja">
+    <div class="modal-cabecera">
+      <div>
+        <span class="demo">Demostración</span>
+        <h2 id="reporte-titulo">Reportar un error</h2>
+      </div>
+      <button type="button" class="boton-cerrar" data-volver aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-cuerpo">
+      <form id="form-reporte" novalidate>
+        <p class="reporte-inst" id="reporte-inst"></p>
+        <fieldset class="filtro-grupo">
+          <legend class="filtro-titulo">Dato con error</legend>
+          <div class="casillas casillas-simples" id="reporte-campos"></div>
+        </fieldset>
+        <label class="filtro-titulo" for="reporte-detalle">Detalle (opcional)</label>
+        <textarea id="reporte-detalle" rows="3" placeholder="Por ejemplo: el teléfono correcto es…"></textarea>
+        <p class="aviso-demo">Demostración: este formulario no envía ni guarda ningún dato.</p>
+        <div class="modal-acciones">
+          <button type="button" class="boton boton-secundario" data-volver>Cancelar</button>
+          <button type="submit" class="boton boton-principal">Enviar aviso</button>
+        </div>
+      </form>
+      <div id="reporte-gracias" class="reporte-gracias" hidden tabindex="-1">
+        <p class="gracias-titulo">Aviso recibido</p>
+        <p>En el sistema final, este aviso llegaría al panel de administración para que el equipo
+          lo revise y corrija la ficha.</p>
+        <p class="aviso-demo">Demostración: no se envió ni se guardó ningún dato.</p>
+        <button type="button" class="boton boton-principal" data-volver>Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ACERCA DE ============ -->
+<div id="modal-acerca" class="modal" role="dialog" aria-modal="true" aria-labelledby="acerca-titulo" hidden>
+  <div class="modal-caja">
+    <div class="modal-cabecera">
+      <h2 id="acerca-titulo">Acerca de</h2>
+      <button type="button" class="boton-cerrar" data-volver aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-cuerpo acerca">
+      <div class="acerca-logos">
+        <img class="logo-inau" src="logos/inau.png" width="225" height="225"
+             alt="Logo de INAU, Instituto del Niño y Adolescente del Uruguay">
+        <img src="logos/atlantida.jpg" width="240" height="120" alt="Logo de la Universidad Atlántida Argentina">
+        <img src="logos/infeies.jpg" width="150" height="99" alt="Logo de la Diplomatura INFEIES">
+      </div>
+      <p><strong>Recursero Institucional y Territorial.</strong> Mapa de instituciones vinculadas a
+        niñez, adolescencia y familias en Uruguay, a partir del relevamiento INAU – Diplomatura
+        INFEIES 2026.</p>
+      <p>Incluye <strong data-total>1.075</strong> instituciones relevadas:
+        <span data-con-mapa>999</span> ubicadas en el mapa y <span data-sin-mapa>76</span> sin ubicación,
+        que aparecen en la búsqueda.</p>
+      <h3>Sobre los datos</h3>
+      <ul>
+        <li>Fecha de corte: <span data-fecha>12/08/2026</span>.</li>
+        <li>La información es la que declaró cada institución al ser contactada. No fue validada
+          oficialmente. Teléfonos y correos pueden haber cambiado.</li>
+        <li>La cobertura no es pareja entre zonas: un vacío en el mapa no significa que no haya
+          recursos en esa zona.</li>
+      </ul>
+      <h3>Precisión de la ubicación</h3>
+      <ul class="leyenda-lista">
+        <li><span class="pt pt-1" aria-hidden="true"></span> Dirección exacta, cruce de calles o ubicación verificada.</li>
+        <li><span class="pt pt-2" aria-hidden="true"></span> Calle correcta, sin altura exacta: puede estar a unas cuadras.</li>
+        <li><span class="pt pt-3" aria-hidden="true"></span> Aproximada: centro de la localidad o tomada de otro registro.</li>
+      </ul>
+      <h3>Créditos</h3>
+      <p>Relevamiento: estudiantes de la Diplomatura INFEIES (julio–agosto 2026).<br>
+        Procesamiento de datos, geolocalización y desarrollo: Fenia.<br>
+        Datos bajo Licencia de Datos Abiertos de Uruguay (LDA-UY).<br>
+        Mapa base: © MapTiler · © colaboradores de OpenStreetMap. Hecho con Leaflet.</p>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <p class="sin-js">Esta página necesita JavaScript activado para mostrar el mapa.</p>
+</noscript>
+
+<script src="vendor/leaflet-1.9.4/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster-1.5.3/leaflet.markercluster.js"></script>
+<script src="js/instituciones.js"></script>
+<script src="js/clave.js"></script>
+<script src="js/clave_local.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
